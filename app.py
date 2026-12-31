@@ -21,6 +21,7 @@ def on_submit(text):
 
 
 with gr.Blocks(title=APP_TITLE) as demo:
+    gr.Markdown("使用說明：用一句話寫下餐廳名稱和用餐感想，按「送出評論」，下方統計會自動更新。")
     gr.Markdown(f"# {APP_TITLE}")
 
     gr.Markdown("## 新增評論")
