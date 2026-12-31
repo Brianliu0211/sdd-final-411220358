@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{TITLE}}</title>
+<style>
+  body { font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif; max-width: 760px; margin: 32px auto; padding: 0 16px; color: #222; line-height: 1.6; }
+  textarea { width: 100%; box-sizing: border-box; font: inherit; padding: 10px; border: 1px solid #bbb; border-radius: 6px; }
+  button { font: inherit; padding: 10px 20px; margin-top: 8px; border: 0; border-radius: 6px; background: #b45309; color: #fff; cursor: pointer; }
+  button:disabled { background: #999; cursor: wait; }
+  #message { min-height: 1.6em; font-weight: bold; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #ddd; }
+  footer, .note { color: #666; font-size: 0.9em; }
+</style>
+</head>
+<body>
+<p>使用說明：用一句話寫下餐廳名稱和用餐感想，按「送出評論」，下方統計會自動更新。</p>
+<h1>{{TITLE}}</h1>
+<p class="note">示範版：用關鍵字判斷的假 AI，評論只存在這個分頁，重新整理就會清空。</p>
+
+<h2>新增評論</h2>
+<label for="review">評論內容（{{MAX_CHARS}} 字以內）</label>
+<textarea id="review" rows="3" placeholder="例如：二餐的咖哩飯很好吃，份量也很多"></textarea>
+<button id="submit" disabled>系統載入中…</button>
+<p id="message" role="status"></p>
+
+<h2>餐廳統計</h2>
+<table>
+  <thead><tr><th>餐廳</th><th>評論數</th><th>平均評分</th><th>正面評論數</th></tr></thead>
+  <tbody id="stats">{{ROWS}}</tbody>
+</table>
+<footer><p>目前版本：{{VERSION}}</p></footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.28.3/full/pyodide.js"></script>
+<script>
+const FILES = {{FILES}};
+const button = document.getElementById("submit");
+const message = document.getElementById("message");
+
+function showStats(rows) {
+  document.getElementById("stats").replaceChildren(...rows.map(row => {
+    const tr = document.createElement("tr");
+    tr.append(...row.map(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      return td;
+    }));
+    return tr;
+  }));
+}
+
+async function start() {
+  // 在瀏覽器裡執行和 repo 完全相同的 Python 檔案
+  const py = await loadPyodide();
+  await py.loadPackage("sqlite3");
+  for (const name of FILES) {
+    const response = await fetch(name, { cache: "no-cache" });
+    if (!response.ok) throw new Error(name);
+    py.FS.writeFile(name, await response.text());
+  }
+  py.runPython(`
+import sys, json
+sys.path.insert(0, ".")
+import service
+from ai_client import keyword_ask
+def submit(text):
+    return json.dumps([service.add_review(text, keyword_ask), service.restaurant_stats()])
+`);
+  const submit = py.globals.get("submit");
+  button.onclick = () => {
+    const [text, rows] = JSON.parse(submit(document.getElementById("review").value));
+    message.textContent = text;
+    showStats(rows);
+  };
+  button.textContent = "送出評論";
+  button.disabled = false;
+}
+
+start().catch(() => {
+  button.textContent = "無法使用";
+  message.textContent = "系統載入失敗，請檢查網路後重新整理。";
+});
+</script>
+</body>
+</html>
