@@ -21,6 +21,7 @@ def build_prompt(review):
         f"餐廳只能是：{'、'.join(RESTAURANTS)}；看不出來就寫{UNKNOWN}。\n"
         f"評分是 {MIN_RATING} 到 {MAX_RATING} 的整數，分數越高代表越滿意。\n"
         f"情緒只能是：{'、'.join(SENTIMENTS)}。\n"
+        "評論同時有優點和缺點時，情緒判為中立。\n"
         "只回一行，三個欄位用直線符號 | 隔開：餐廳|評分|情緒，例如 二餐|4|正面\n"
         "不要寫其他說明。\n\n"
         f"{REVIEW_MARK}{review}"
