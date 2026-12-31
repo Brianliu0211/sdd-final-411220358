@@ -35,7 +35,7 @@ def test_rejected_review_is_not_saved(db, text, ask, message):
 
 def test_success_message_at_exact_limit(db):
     message = service.add_review("字" * MAX_REVIEW_CHARS, GOOD, db)
-    assert message == "已收到第 1 則評論：二餐 4 分（正面）。"
+    assert message == "已收到第 1 則評論：二餐 4 分（正面）。謝謝你的回饋！"
 
 
 @pytest.mark.parametrize("reply, expected", [
