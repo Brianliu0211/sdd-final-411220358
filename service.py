@@ -44,7 +44,7 @@ def add_review(text, ask, db_file=DB_FILE):
         sentiment = DEFAULT_SENTIMENT
 
     number = repository.add_review(review, restaurant, rating, sentiment, db_file)
-    return f"已收到第 {number} 則評論：{restaurant} {rating} 分（{sentiment}）。"
+    return f"已收到第 {number} 則評論：{restaurant} {rating} 分（{sentiment}）。謝謝你的回饋！"
 
 
 def round_average(rating_sum, count):
