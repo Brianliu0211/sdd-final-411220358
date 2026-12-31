@@ -5,7 +5,7 @@ MODEL = "openai/gpt-oss-20b"
 DB_FILE = "reviews.db"
 
 MAX_REVIEW_CHARS = 150
-RESTAURANTS = ["一餐", "二餐", "咖啡廳", "三餐"]
+RESTAURANTS = ["一餐", "二餐", "咖啡廳", "三餐", "便利商店"]
 SENTIMENTS = ["正面", "中立", "負面"]
 UNKNOWN = "未知"
 
