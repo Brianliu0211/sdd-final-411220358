@@ -10,6 +10,10 @@
 
 評論存在 `reviews.db`（SQLite），第一次執行會自動建立。
 
+## 測試
+
+`python -m pytest -q`（使用假的 AI，不需要 key）。每個 pull request 都會由 GitHub Actions 自動執行，沒通過就不能 merge。
+
 ## 系統架構
 
 | 檔案 | 職責 |
